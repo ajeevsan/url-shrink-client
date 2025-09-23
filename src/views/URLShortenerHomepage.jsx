@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Copy, BarChart3, Shield, Zap, Globe, CheckCircle, ExternalLink, Menu, X } from 'lucide-react';
+import urlApiService from '../api/urlApi';
 
 const URLShortenerHomepage = () => {
   const [url, setUrl] = useState('');
@@ -12,10 +13,31 @@ const URLShortenerHomepage = () => {
     if (!url.trim()) return;
     
     setIsLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setShortUrl(`https://shrink.ly/${Math.random().toString(36).substring(2, 8)}`);
-    setIsLoading(false);
+    setShortUrl('');
+    
+    try {
+      let result = await urlApiService.shortenURL() 
+      const response = {
+        success: true,
+        data: {
+          shortUrl: result.data,
+          originalUrl: url,
+          uid: Math.random().toString(36).substring(2, 8)
+        }
+      };
+      
+      if (response.success) {
+        setShortUrl(result.data.shortUrl);
+      } else {
+        console.error('Error shortening URL:', result.error.message);
+        // You could show an error toast here
+      }
+    } catch (error) {
+      console.error('Failed to shorten URL:', error);
+      // Handle error (show toast, etc.)
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const copyToClipboard = async () => {
